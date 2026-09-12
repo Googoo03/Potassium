@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <cassert>
+#include <algorithm>
 #include <type_traits>
 
 class AST;
@@ -23,13 +24,14 @@ template <typename T>
 bool Parser::MATCH(ParsingContext &ctx, AST *ast)
 {
     Token currentToken = peek_token(ctx);
-    // std::cout << "Matching " << currentToken.str << " with " << static_cast<int>(T::value) << std::endl;
 
     if (static_cast<int>(currentToken.type) == static_cast<int>(T::value))
     {
         std::cout << "Matched " << currentToken.str << std::endl;
 
+        ASTNode *currNode = new ASTNode(currentToken, currentToken.str);
         CONSUME(ctx, ast);
+        ast->push(currNode);
     }
     return (static_cast<int>(currentToken.type) == static_cast<int>(T::value));
 }
@@ -40,10 +42,8 @@ bool Parser::MATCH(ParsingContext &ctx, AST *ast)
 template <typename T>
 bool inline Parser::EXPAND(ParsingContext &ctx, AST *ast)
 {
-
-    /* This should likely be a call to push the current node onto the AST */
-    ASTNode *currNode = new ASTNode(ctx.CurrentToken());
-    ast->push(currNode);
+    if (ctx.FinishedParsing())
+        return true;
 
     if constexpr (is_terminal<T>::value)
     {
@@ -51,11 +51,9 @@ bool inline Parser::EXPAND(ParsingContext &ctx, AST *ast)
     }
     else
     {
-        /* Must move AST cursor when we start a new parse. Since we may backtrack. */
-        /* Cursor should initially be a leaf that we will append onto */
+        bool success = Parse<T>(ctx, ast);
 
-        ast->pushCursor(currNode);
-        return Parse<T>(ctx, ast);
+        return success;
     }
 }
 
@@ -76,5 +74,5 @@ std::tuple<bool, AST *> Parser::parse(std::vector<Token> &tokens)
     bool ok = Parse<file>(ctx, ast);
 
     // Only succeed if the start symbol matched and we've consumed all input
-    return {ok && (ctx.position == ctx.tokens.size()), ast};
+    return {ok && (ctx.FinishedParsing()), ast};
 }

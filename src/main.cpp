@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "Lexer/Lexer.h"
+#include "AST/AST.h"
 #include "Parser/Parser.h"
 #include "Tokens.h"
 
@@ -18,8 +19,13 @@ int main(int argc, char **argv)
 
     std::cout << "----- Parsing Stage -----" << std::endl;
 
-    auto [succeeded, _] = Parser::parse(tokens);
-    std::cout << "Parsing " << (succeeded ? "Succeeded" : "Failed") << std::endl;
+    auto [succeeded, ast] = Parser::parse(tokens);
+    std::cout << "----- Parsing " << (succeeded ? "Succeeded -----" : "Failed -----") << std::endl;
+
+    auto print = [](ASTNode *node)
+    { std::cout << node->str << std::endl; };
+
+    DFS(print, ast->root);
 
     return 0;
 }

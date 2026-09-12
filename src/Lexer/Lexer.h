@@ -46,7 +46,7 @@ public:
         {
             bool matched = false;
             std::smatch ws;
-            std::regex whitespace(R"(^[ \t]+)");
+            std::regex whitespace(R"(^[ \t\n\r]+)");
             if (std::regex_search(contents.begin() + offset, contents.end(), ws, whitespace))
             {
                 offset += ws.length(0);

@@ -1,6 +1,9 @@
 #ifndef SYMBOLS_H
 #define SYMBOLS_H
 
+#define STRINGIFY_IMPL(x) #x
+#define STRINGIFY(x) STRINGIFY_IMPL(x)
+
 namespace Symbols
 {
     enum class SymbolEnum
@@ -59,6 +62,23 @@ namespace Symbols
 #undef TOKEN
     //-------------------------------------------------------------//
 
+    template <typename S>
+    struct get_nonterminal_name
+    {
+        static constexpr const char *str = STRINGIFY(name);
+    };
+
+//------DEFINES A FUNCTION TO RETURN NON-TERMINAL NAME-----//
+#define SYMBOL(name, ...)                                   \
+    template <>                                             \
+    struct get_nonterminal_name<name>                       \
+    {                                                       \
+        static constexpr const char *str = STRINGIFY(name); \
+    };
+#include "SymbolTypes.def"
+#undef SYMBOL
+    //-------------------------------------------------------------//
+
 #define SUCCESS true
 #define FAIL false
 
@@ -73,7 +93,6 @@ namespace Symbols
 #undef SYMBOL
 
 #define IS_TERMINAL(x) (TERMINAL_##x)
-
 }
 
 #endif

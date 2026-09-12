@@ -1,9 +1,11 @@
 #include "AST.h"
 #include <type_traits>
-#include <functional>
 
 void DFS(std::function<void(ASTNode *)> action, ASTNode *node)
 {
+    if (node == nullptr)
+        return;
+
     for (ASTNode *child : node->children)
     {
         DFS(action, child);
@@ -11,22 +13,39 @@ void DFS(std::function<void(ASTNode *)> action, ASTNode *node)
     action(node);
 }
 
-void AST::push(ASTNode *child) { cursors.top()->children.push_back(child); }
+void AST::push(ASTNode *child)
+{
+    if (cursors.empty())
+    {
+        root = child;
+        cursors.push(root);
+        return;
+    }
+    cursors.top()->children.push_back(child);
+}
 
 void AST::pushCursor(ASTNode *top) { cursors.push(top); }
 
-void AST::popCursor() { cursors.pop(); }
+void AST::popCursor()
+{
+    if (cursors.empty())
+        return;
+    cursors.pop();
+}
 
-ASTNode *AST::getCursor() { return cursors.top(); }
+ASTNode *AST::getCursor()
+{
+    if (cursors.empty())
+        return nullptr;
+    return cursors.top();
+}
 
 void AST::clean(ASTNode *node)
 {
-    if (!node)
-        node = root;
-
     /* Lambda to define the cleaning operation */
     auto cleanLamda = [](ASTNode *node)
     {
+        /* Must remove the deleted node from the tree */
         delete node;
     };
 
@@ -36,3 +55,8 @@ void AST::clean(ASTNode *node)
 }
 
 void AST::clean() { clean(root); }
+
+bool DetermineAbstractToken(Tokens::Token token)
+{
+    return {};
+}

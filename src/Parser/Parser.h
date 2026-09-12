@@ -23,6 +23,8 @@ struct ParsingContext
         // Return a default-constructed Token when out of range (acts like EOF/sentinel)
         return Token();
     }
+
+    bool FinishedParsing() { return position == tokens.size(); }
 };
 
 template <auto T>
@@ -84,14 +86,14 @@ private:
         constexpr size_t num_alts = std::tuple_size_v<alts>;
 
         bool success = try_all_alternatives<alts>(std::make_index_sequence<num_alts>{}, ctx, ast);
-
-        /* If a parsing operation is unsuccessful, then clean */
-        if (!success)
+        if (success)
         {
-            ast->clean(ast->getCursor());
-            ast->popCursor(); // go to previous cursor
+            /* This currently corresponds to a literal terminal in the input. Needs to be
+               non-terminal value
+            */
+            ASTNode *currNode = new ASTNode(get_nonterminal_name<NT>::str);
+            ast->push(currNode);
         }
-
         return success;
     }
 

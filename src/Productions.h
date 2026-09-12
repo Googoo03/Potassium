@@ -59,14 +59,14 @@ struct Productions<function_call> {
 template<>
 struct Productions<function_decl> {
     using alternatives = std::tuple<
-        std::tuple<returnType, IDENTIFIER, LPAREN, parameters, RPAREN, LBRACKET, statement, RBRACKET>
+        std::tuple<returnType, IDENTIFIER, LPAREN, parameters, RPAREN, LBRACKET, statements, RBRACKET>
     >;
 };
 
 template<>
 struct Productions<if_statement> {
     using alternatives = std::tuple<
-        std::tuple<LPAREN, expression, RPAREN, QUESTIONMARK, RBRACKET, statements, RBRACKET, COLON, LBRACKET, statements, RBRACKET>
+        std::tuple<LPAREN, expression, RPAREN, QUESTIONMARK, LBRACKET, statements, RBRACKET, COLON, LBRACKET, statements, RBRACKET>
     >;
 };
 
@@ -104,8 +104,7 @@ struct Productions<parameter> {
 template<>
 struct Productions<parameters> {
     using alternatives = std::tuple<
-        std::tuple<parameter, parameters>,
-        std::tuple<NEWLINE, parameters>,
+        std::tuple<parameter, COMMA, parameters>,
         std::tuple<>
     >;
 };
@@ -132,7 +131,6 @@ struct Productions<statements> {
     using alternatives = std::tuple<
         std::tuple<function_decl, statements>,
         std::tuple<statement, statements>,
-        std::tuple<NEWLINE, statements>,
         std::tuple<>
     >;
 };
