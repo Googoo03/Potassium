@@ -45,7 +45,7 @@ struct Productions<file> {
 template<>
 struct Productions<for_statement> {
     using alternatives = std::tuple<
-        std::tuple<FOR, LPAREN, expression, SEMICOLON, variable, RPAREN, LBRACKET, statements, RBRACKET>
+        std::tuple<FOR, LPAREN, expression, SEMICOLON, variable_assi, RPAREN, LBRACKET, statements, RBRACKET>
     >;
 };
 
@@ -120,7 +120,8 @@ template<>
 struct Productions<statement> {
     using alternatives = std::tuple<
         std::tuple<function_call>,
-        std::tuple<variable>,
+        std::tuple<variable_decl>,
+        std::tuple<variable_assi>,
         std::tuple<if_statement>,
         std::tuple<loop_statement>
     >;
@@ -136,10 +137,16 @@ struct Productions<statements> {
 };
 
 template<>
-struct Productions<variable> {
+struct Productions<variable_assi> {
     using alternatives = std::tuple<
-        std::tuple<IDENTIFIER, ASSIGNMENT, expression, SEMICOLON>,
-        std::tuple<INTTYPE, IDENTIFIER, ASSIGNMENT, expression, SEMICOLON>
+        std::tuple<IDENTIFIER, ASSIGNMENT, expression, SEMICOLON>
+    >;
+};
+
+template<>
+struct Productions<variable_decl> {
+    using alternatives = std::tuple<
+        std::tuple<INTTYPE, IDENTIFIER, SEMICOLON>
     >;
 };
 

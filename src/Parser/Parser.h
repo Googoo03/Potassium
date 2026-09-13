@@ -92,7 +92,7 @@ private:
 
         bool success = try_all_alternatives<alts>(std::make_index_sequence<num_alts>{}, ctx, ast);
 
-        if (!success)
+        if (!success || currNode->children.empty())
         {
             /* Uncommit */
 
