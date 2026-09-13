@@ -85,11 +85,40 @@ private:
         using alts = typename Productions<NT>::alternatives;
         constexpr size_t num_alts = std::tuple_size_v<alts>;
 
+        ASTNode *currNode = new ASTNode(get_nonterminal_name<NT>::str);
+
+        ast->push(currNode);
+        ast->pushCursor(currNode);
+
         bool success = try_all_alternatives<alts>(std::make_index_sequence<num_alts>{}, ctx, ast);
-        if (success)
+
+        if (!success)
         {
-            ASTNode *currNode = new ASTNode(get_nonterminal_name<NT>::str);
-            ast->push(currNode);
+            /* Uncommit */
+
+            /* Outline:
+               Get the previous cursor that we want to clean and its parent cursor
+               Clean the previous cursor including itself.
+               Remove previous cursor from parent cursor child list.
+            */
+
+            ASTNode *prevCursor = ast->getCursor();
+            ast->popCursor();
+            ASTNode *parentCursor = ast->getCursor();
+
+            // If the tree isn't emptied by this point
+            if (parentCursor != nullptr)
+            {
+                // Detach parentcursor from previous cursor
+                parentCursor->children.erase(std::remove(parentCursor->children.begin(), parentCursor->children.end(), prevCursor),
+                                             parentCursor->children.end());
+            }
+
+            ast->clean(prevCursor);
+        }
+        else
+        {
+            ast->popCursor();
         }
         return success;
     }

@@ -1,15 +1,21 @@
 #include "AST.h"
 #include "Separators.h"
 #include <type_traits>
+#include <iostream>
 
-void DFS(std::function<void(ASTNode *)> action, ASTNode *node)
+void DFS(std::function<void(ASTNode *)> action, ASTNode *node, int depth)
 {
     if (node == nullptr)
+    {
         return;
-
+    }
     for (ASTNode *child : node->children)
     {
-        DFS(action, child);
+        DFS(action, child, depth + 1);
+    }
+    for (int i{}; i < depth; ++i)
+    {
+        std::cout << "-";
     }
     action(node);
 }
@@ -52,7 +58,7 @@ void AST::clean(ASTNode *node)
 
     /* Clean action over a DFS */
     /* Begin at root */
-    DFS(cleanLamda, node);
+    DFS(cleanLamda, node, 0);
 }
 
 void AST::clean() { clean(root); }

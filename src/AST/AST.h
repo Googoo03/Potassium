@@ -80,6 +80,6 @@ private:
     // Metadata such as how big the tree is
 };
 
-void DFS(std::function<void(ASTNode *)> action, ASTNode *node);
+void DFS(std::function<void(ASTNode *)> action, ASTNode *node, int depth);
 
 #endif

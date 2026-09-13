@@ -1,7 +1,8 @@
 #include <stdio.h>
+#include <tuple>
 #include "Lexer/Lexer.h"
-#include "AST/AST.h"
 #include "Parser/Parser.h"
+#include "AST/AST.h"
 #include "Tokens.h"
 
 int main(int argc, char **argv)
@@ -22,10 +23,16 @@ int main(int argc, char **argv)
     auto [succeeded, ast] = Parser::parse(tokens);
     std::cout << "----- Parsing " << (succeeded ? "Succeeded -----" : "Failed -----") << std::endl;
 
-    auto print = [](ASTNode *node)
-    { std::cout << node->str << std::endl; };
+    auto print = [&](ASTNode *node)
+    {
+        std::cout << node->str << std::endl;
+    };
 
-    DFS(print, ast->root);
+    std::cout << "----- Cleaning AST -----" << std::endl;
+
+    /* This is where the AST will convert infix expressions to prefix */
+
+    DFS(print, ast->root, 0);
 
     return 0;
 }
