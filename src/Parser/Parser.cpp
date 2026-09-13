@@ -1,4 +1,5 @@
 #include "Parser.h"
+#include "Separators.h"
 #include <iostream>
 #include <vector>
 #include <cassert>
@@ -31,7 +32,10 @@ bool Parser::MATCH(ParsingContext &ctx, AST *ast)
 
         ASTNode *currNode = new ASTNode(currentToken, currentToken.str);
         CONSUME(ctx, ast);
-        ast->push(currNode);
+        if (!is_separator<T>::value)
+        {
+            ast->push(currNode);
+        }
     }
     return (static_cast<int>(currentToken.type) == static_cast<int>(T::value));
 }

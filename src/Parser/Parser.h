@@ -88,9 +88,6 @@ private:
         bool success = try_all_alternatives<alts>(std::make_index_sequence<num_alts>{}, ctx, ast);
         if (success)
         {
-            /* This currently corresponds to a literal terminal in the input. Needs to be
-               non-terminal value
-            */
             ASTNode *currNode = new ASTNode(get_nonterminal_name<NT>::str);
             ast->push(currNode);
         }

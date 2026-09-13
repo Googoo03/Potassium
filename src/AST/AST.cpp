@@ -1,4 +1,5 @@
 #include "AST.h"
+#include "Separators.h"
 #include <type_traits>
 
 void DFS(std::function<void(ASTNode *)> action, ASTNode *node)
@@ -55,8 +56,3 @@ void AST::clean(ASTNode *node)
 }
 
 void AST::clean() { clean(root); }
-
-bool DetermineAbstractToken(Tokens::Token token)
-{
-    return {};
-}
